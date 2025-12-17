@@ -113,6 +113,11 @@ public class Piece
 
 public record Grid(int YSize, int XSize, int[] Request);
 
+public record Canceller(int Itts)
+{
+    public int Itts { get; set; } = Itts;
+}
+
 public class Day12 : AbstractDay
 {
     private HashSet<string> _memo = [];
@@ -125,15 +130,15 @@ public class Day12 : AbstractDay
 
         foreach (var grid in grids)
         {
-            // char[][] empty = EmptyGrid(grid.YSize, grid.XSize);
-            // if (IsSolvable(empty, pieces, grid.Request)) solveables++;
-            if ((grid.XSize / 3) * (grid.YSize / 3) >= grid.Request.Sum()) solveables++;
+            var canceller = new Canceller(1_000);
+            char[][] empty = EmptyGrid(grid.YSize, grid.XSize);
+            if (IsSolvable(empty, pieces, grid.Request, canceller)) solveables++;
         }
 
         return solveables;
     }
 
-    private bool IsSolvable(char[][] grid, Piece[] pieces, int[] gridRequest)
+    private bool IsSolvable(char[][] grid, Piece[] pieces, int[] gridRequest, Canceller canceller)
     {
         // Given this grid, we need to check across every request, for each rotation, for each VALID x & y, if it's solveable.
 
@@ -144,6 +149,9 @@ public class Day12 : AbstractDay
 
         // There might be other early exists we should consider... TODO
         if (gridRequest.All(gr => gr == 0)) return true; // Every piece is in the grid!
+
+        if (canceller.Itts < 0) return false;
+        canceller.Itts--;
 
         for (var requestIndex = 0; requestIndex < gridRequest.Length; requestIndex++)
         {
@@ -156,12 +164,13 @@ public class Day12 : AbstractDay
                     for (int x = 0; x <= grid[0].Length - 3; x++)
                     {
                         if (!CanUpdate(grid, rotation, y, x)) continue;
+                        if (!PositionAdjacent(grid, y, x)) continue;
 
                         UpdateGrid(grid, rotation, y, x);
 
                         gridRequest[requestIndex]--;
 
-                        if (IsSolvable(grid, pieces, gridRequest)) return true;
+                        if (IsSolvable(grid, pieces, gridRequest, canceller)) return true;
 
                         // Backtrack - undo the placement
                         // _memo.Add(Hash(grid, gridRequest));
@@ -173,6 +182,59 @@ public class Day12 : AbstractDay
         }
 
         return false;
+    }
+
+    private bool PositionAdjacent(char[][] grid, int y, int x)
+    {
+        // Because we want to density fill the grid, we can ignore any new piece additions that don't touch 
+        // another piece directly.
+        // Although these shapes are sparse 3x3s, we're going just going to treat the new piece as a dense 3x3
+        // to save on computation.
+
+        // We want to be overly generous with adjacent here, as to avoid cutting out any possible valid solutions.
+        // We only return false if none of the surrounding 5x5 edges touch anything.
+
+        // We consider an edge to NOT be a real adjacent except for the very top-left.
+
+        // A base case for the top-left piece. Any other positions other than top left need to do a pos check
+        if (y == 0 && x == 0) return true;
+
+        // Y-1  X O O O X
+        // Y0   O X X X O
+        // Y1   O X X X O
+        // Y2   O X X X O
+        // Y3   X O O O X
+
+        // Top
+        if (SafePositionCheck(grid, y - 1, x + 0)) return true;
+        if (SafePositionCheck(grid, y - 1, x + 1)) return true;
+        if (SafePositionCheck(grid, y - 1, x + 2)) return true;
+
+        // Bottom
+        if (SafePositionCheck(grid, y + 3, x + 0)) return true;
+        if (SafePositionCheck(grid, y + 3, x + 1)) return true;
+        if (SafePositionCheck(grid, y + 3, x + 2)) return true;
+
+        // Right
+        if (SafePositionCheck(grid, y + 0, x + 3)) return true;
+        if (SafePositionCheck(grid, y + 1, x + 3)) return true;
+        if (SafePositionCheck(grid, y + 2, x + 3)) return true;
+
+        // Left
+        if (SafePositionCheck(grid, y + 0, x - 1)) return true;
+        if (SafePositionCheck(grid, y + 1, x - 1)) return true;
+        if (SafePositionCheck(grid, y + 2, x - 1)) return true;
+
+        return false;
+    }
+
+    private static bool SafePositionCheck(char[][] grid, int y, int x)
+    {
+        if (y > grid.Length - 1) return false;
+        if (y < 0) return false;
+        if (x > grid[0].Length - 1) return false;
+        if (x < 0) return false;
+        return grid[y][x] == '#';
     }
 
     private static string Hash(char[][] grid, int[] gridRequest)

@@ -22,7 +22,7 @@ public class AboutDay12
 
         // This is 0 with the dumb check that works for part 0
         // But the real answer is 2...
-        Assert.AreEqual(0, result);
+        Assert.AreEqual(2, result);
     }
 
     [TestMethod]
@@ -32,7 +32,7 @@ public class AboutDay12
 
         var result = new Day12().ProcessPartOne(input);
 
-        Assert.AreEqual(0, result);
+        Assert.AreEqual(1, result);
     }
 
     [TestMethod]
