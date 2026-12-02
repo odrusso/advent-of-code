@@ -31,39 +31,41 @@ public class Day2 : AbstractDay
 
     public override object ProcessPartTwo(string[] input)
     {
-        // int accum = 0;
-        // int valueOfThisWaypoint = 6;
-        //
-        // foreach (var waypoint in Waypoints)
-        // {
-        //     int countOfThisWaypoint = input.Single().Count(x => x == waypoint);
-        //     accum += countOfThisWaypoint * valueOfThisWaypoint;
-        //     valueOfThisWaypoint--;
-        // }
-        //
-        // return accum;
+        int accum = 0;
 
-        string baseProgram = input.Single();
+        char currentPosition = 'r';
 
-        // Resort baseProgram to be in the same order as Waypoints
-        char[] program = baseProgram.OrderBy(c => Waypoints.IndexOf(c)).ToArray();
+        List<char> program = input.Single().ToList();
 
-        int waypointPosition = 0;
-
-        foreach (char instruction in program)
+        while (program.Any())
         {
-            // Increment the position by 1 always, we never want to stand still.
-            waypointPosition++;
+            var numOfThisPosition = program.Count(c => c == currentPosition);
+            program = program.Where(c => c != currentPosition).ToList(); // Remove this from the list
 
-            char waypointPositionLocation = Waypoints[waypointPosition % Waypoints.Length];
+            accum += numOfThisPosition * Waypoints.Length; // max moves for each of the same
 
-            while (waypointPositionLocation != instruction)
+            // We start from currentPosition. From the distinct remaining chars in program, we need to find out which is farthest.
+            // We can go through each remainder (which won't include our own), and just itt through some val until we get reach it. Sure.
+
+            int bestNextDistance = -1;
+            char nextCharacter = '\0';
+            foreach (char instruction in program.Distinct())
             {
-                waypointPosition++;
-                waypointPositionLocation = Waypoints[waypointPosition % Waypoints.Length];
+                int distance = MathUtils.Mod(Waypoints.IndexOf(instruction) - Waypoints.IndexOf(currentPosition), Waypoints.Length);
+                if (distance > bestNextDistance)
+                {
+                    bestNextDistance = distance;
+                    nextCharacter = instruction;
+                }
             }
+
+            if (nextCharacter == '\0') continue;
+
+            currentPosition = nextCharacter;
+            accum += bestNextDistance; // We also need to remove 1 instance of this from the program
+            program.RemoveAt(program.IndexOf(nextCharacter)); // maybe this'll do it
         }
 
-        return waypointPosition;
+        return accum;
     }
 }

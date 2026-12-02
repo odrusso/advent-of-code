@@ -52,6 +52,6 @@ public class AboutDay2
 
         var result = new Day2().ProcessPartTwo(input);
 
-        Assert.AreEqual(0, result);
+        Assert.AreEqual(6463, result);
     }
 }
