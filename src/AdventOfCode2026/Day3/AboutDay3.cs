@@ -4,7 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace AdventOfCode2026.Day3;
 
 [TestClass]
-public class AboutDay
+public class AboutDay3
 {
     private static string[] ReadInput(string filename, [CallerFilePath] string? filePath = null)
     {
