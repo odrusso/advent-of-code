@@ -87,15 +87,30 @@ public class Day6 : AbstractDay
         // The next row starts with only other point touching grid[row - 1][0], which will be an edge.
         // Then run through; 
 
-        int rowStartId = grid[0].First().Targets
-            .Single(t => !seenPoints.Contains(t));
+        for (int rowNum = 1; rowNum < parsedPoints.Length / grid.First().Count; rowNum++)
+        {
+            int rowStartId = grid[0].First().Targets
+                .Single(t => !seenPoints.Contains(t));
 
-        Point rowStart = parsedPoints.Single(p => p.Id == rowStartId);
-        row = [rowStart];
+            Point rowStart = parsedPoints.Single(p => p.Id == rowStartId);
+            row = [rowStart];
 
-        // okay ... so something or other here.
+            for (int columnNum = 1; columnNum < grid.First().Count; columnNum++)
+            {
+                // We need to find the node that touches row[colNum - 1] and grid[currentRow - 1][row.Count], and isn't in the seen list.
+                var thePoint = parsedPoints
+                    .Where(pp => row[columnNum - 1].Targets.Contains(pp.Id)) // Touches this point
+                    .Where(pp => pp.Targets.Contains(grid[rowNum - 1][columnNum].Id)) // Touches the up-and-right point
+                    .Single(pp => !seenPoints.Contains(pp.Id)); // Hasn't been seen before
 
-        // But special treatment for the last row... I think??? If the ... uhhh???
+                // Todo - debug this! 
+
+                row.Add(thePoint);
+                seenPoints.Add(thePoint.Id);
+            }
+
+            grid.Add(row);
+        }
 
         return 0;
     }
