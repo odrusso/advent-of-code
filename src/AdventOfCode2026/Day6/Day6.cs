@@ -46,6 +46,87 @@ public class Day6 : AbstractDay
         // Seems expensive... and confusing data-structure wise.
 
         Point[] parsedPoints = ParsePoints(input);
+        List<List<Point>> grid = BuildGrid(parsedPoints);
+
+        return grid[grid.Count / 2][grid[0].Count / 2].Id;
+    }
+
+    public override object ProcessPartTwo(string[] input)
+    {
+        Point[] parsedPoints = ParsePoints(input);
+        List<List<Point>> grid = BuildGrid(parsedPoints);
+
+        // ID 1 -> 47,30
+        // ID 2 -> 29,59
+        // ID 3 -> 56,35
+        // ID 2026 -> ?
+
+        // I think 3 points define an affine transformation
+        // something like x' = Ax + b, where there are all vectors, and A is a 2x2 matrix.
+        // Alternatively, it's T(x, y) = (ax + by + c, dx + ey + f)
+
+        // Let's do some maths...
+
+        // a/b/c
+        // (x_1 * a) + (y_1 * b) + c = 47
+        // (x_2 * a) + (y_2 * b) + c = 29
+        // (x_3 * a) + (y_3 * b) + c = 56
+
+        // d/e/f
+        // (x_1 * d) + (y_1 * e) + f = 30
+        // (x_2 * d) + (y_2 * e) + f = 59
+        // (x_3 * d) + (y_3 * e) + f = 35
+
+        // We need a deterministic way to solve this.
+
+        // Some tricks later...
+
+        // p = x_2 - x_1
+        // q = y_2 - y_1
+        // r = x_3 - x_1
+        // s = y_3 - y_1
+        // z = ps - qr
+
+        // a = ( -18s - 9q ) / z
+        // b = ( 9p + 18r ) / z
+        // c = 47 - a * x_1 - b * y_1
+
+        // d = ( 29s -5q ) / z
+        // e = ( 5p - 29r ) / z
+        // f = 30 - d * x_1 - e * y_1
+
+        int x_1 = XPos(1, grid);
+        int y_1 = YPos(1, grid);
+        int x_2 = XPos(2, grid);
+        int y_2 = YPos(2, grid);
+        int x_3 = XPos(3, grid);
+        int y_3 = YPos(3, grid);
+
+        int p = x_2 - x_1;
+        int q = y_2 - y_1;
+        int r = x_3 - x_1;
+        int s = y_3 - y_1;
+        int z = (p * s) - (q * r);
+
+        int a = (-18 * s - 9 * q) / z;
+        int b = (9 * p + 18 * r) / z;
+        int c = 47 - (a * x_1) - (b * y_1);
+
+        int d = (29 * s - 5 * q) / z;
+        int e = (5 * p - 29 * r) / z;
+        int f = 30 - (d * x_1) - (e * y_1);
+
+        int x_2026 = XPos(2026, grid);
+        int y_2026 = YPos(2026, grid);
+
+        int x_final = a * x_2026 + b * y_2026 + c;
+        int y_final = d * x_2026 + e * y_2026 + f;
+
+        return $"{x_final},{y_final}";
+    }
+
+    private static List<List<Point>> BuildGrid(Point[] parsedPoints)
+    {
         List<List<Point>> grid = [];
 
         var topLeft = parsedPoints.First(p => p.Targets.Length == 2);
@@ -113,7 +194,7 @@ public class Day6 : AbstractDay
             grid.Add(row);
         }
 
-        return grid[grid.Count / 2][grid[0].Count / 2].Id;
+        return grid;
     }
 
     private static Point[] ParsePoints(string[] input)
@@ -152,8 +233,29 @@ public class Day6 : AbstractDay
         return parsedPoints.Select(p => new Point(p.Key, p.Value.ToArray())).ToArray();
     }
 
-    public override object ProcessPartTwo(string[] input)
+    private int YPos(int i, List<List<Point>> grid)
     {
-        return 0;
+        for (int y = 0; y < grid.Count; y++)
+        {
+            for (int x = 0; x < grid[0].Count; x++)
+            {
+                if (grid[y][x].Id == i) return y;
+            }
+        }
+
+        throw new Exception();
+    }
+
+    private int XPos(int i, List<List<Point>> grid)
+    {
+        for (int y = 0; y < grid.Count; y++)
+        {
+            for (int x = 0; x < grid[0].Count; x++)
+            {
+                if (grid[y][x].Id == i) return x;
+            }
+        }
+
+        throw new Exception();
     }
 }
