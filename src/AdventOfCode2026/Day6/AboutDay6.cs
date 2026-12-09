@@ -24,16 +24,6 @@ public class AboutDay6
     }
 
     [TestMethod]
-    public void PartTwo_Micro()
-    {
-        var input = ReadInput("input_micro.txt");
-
-        var result = new Day6().ProcessPartTwo(input);
-
-        Assert.AreEqual(0, result);
-    }
-
-    [TestMethod]
     public void PartOne()
     {
         var input = ReadInput("input.txt");
@@ -50,6 +40,6 @@ public class AboutDay6
 
         var result = new Day6().ProcessPartTwo(input);
 
-        Assert.AreEqual(0, result);
+        Assert.AreEqual("41,53", result);
     }
 }
