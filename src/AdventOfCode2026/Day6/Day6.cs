@@ -89,10 +89,11 @@ public class Day6 : AbstractDay
 
         for (int rowNum = 1; rowNum < parsedPoints.Length / grid.First().Count; rowNum++)
         {
-            int rowStartId = grid[0].First().Targets
+            int rowStartId = grid[rowNum - 1].First().Targets
                 .Single(t => !seenPoints.Contains(t));
 
             Point rowStart = parsedPoints.Single(p => p.Id == rowStartId);
+            seenPoints.Add(rowStart.Id);
             row = [rowStart];
 
             for (int columnNum = 1; columnNum < grid.First().Count; columnNum++)
@@ -112,7 +113,7 @@ public class Day6 : AbstractDay
             grid.Add(row);
         }
 
-        return 0;
+        return grid[grid.Count / 2][grid[0].Count / 2].Id;
     }
 
     private static Point[] ParsePoints(string[] input)
