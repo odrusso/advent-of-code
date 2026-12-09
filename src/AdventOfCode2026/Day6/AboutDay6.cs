@@ -40,7 +40,7 @@ public class AboutDay6
 
         var result = new Day6().ProcessPartOne(input);
 
-        Assert.AreEqual(0, result);
+        Assert.AreEqual(551, result);
     }
 
     [TestMethod]
